@@ -1,0 +1,81 @@
+# COMP 3123 Assignment 2 - full stack
+# Start everything:   docker compose up --build
+# Requires a .env file next to this file (copy .env.example -> .env)
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: a2-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    # Not published to the host on purpose: only the backend and mongo-express
+    # (on the internal compose network) need to reach the database.
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: a2-mongo-express
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017/
+      ME_CONFIG_BASICAUTH: "true"
+      ME_CONFIG_BASICAUTH_USERNAME: ${ME_USERNAME:?Set ME_USERNAME in .env}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${ME_PASSWORD:?Set ME_PASSWORD in .env}
+
+  backend:
+    build: ./backend
+    container_name: a2-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      NODE_ENV: production
+      # Connects by compose service name, not localhost
+      MONGODB_URI: mongodb://mongo:27017/comp3123_assignment2
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      AUTH_RATE_LIMIT_MAX: ${AUTH_RATE_LIMIT_MAX:-10}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-2}
+    volumes:
+      - uploads_data:/app/uploads   # profile pictures survive container rebuilds
+      - logs_data:/app/logs         # view with: docker compose exec backend tail logs/access.log
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # URL the browser uses to call the API (host port of the backend)
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    container_name: a2-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
+volumes:
+  mongo_data:
+  uploads_data:
+  logs_data:
