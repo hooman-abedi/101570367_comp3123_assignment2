@@ -1,0 +1,110 @@
+:root {
+  --brand: #1f4e79;
+  --brand-dark: #163a5a;
+  --surface: #f5f7fa;
+}
+
+body {
+  background: var(--surface);
+  min-height: 100vh;
+}
+
+.navbar-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--brand);
+  font-weight: 700;
+  margin-right: 0.5rem;
+}
+
+.app-navbar {
+  background: var(--brand);
+}
+
+.btn-brand {
+  --bs-btn-bg: var(--brand);
+  --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand-dark);
+  --bs-btn-hover-border-color: var(--brand-dark);
+  --bs-btn-active-bg: var(--brand-dark);
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-disabled-bg: var(--brand);
+  --bs-btn-disabled-border-color: var(--brand);
+}
+
+.auth-card {
+  max-width: 440px;
+  margin: 2rem auto;
+}
+
+.page-card {
+  border: 0;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.avatar {
+  object-fit: cover;
+  border-radius: 50%;
+  background: #dde4ec;
+  flex-shrink: 0;
+}
+
+.avatar-placeholder {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dde4ec;
+  color: var(--brand);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.employee-table td,
+.employee-table th {
+  vertical-align: middle;
+}
+
+.preview-box {
+  width: 120px;
+  height: 120px;
+}
+
+.detail-label {
+  color: #6c757d;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Table becomes stacked cards on small screens */
+@media (max-width: 767.98px) {
+  .employee-table thead {
+    display: none;
+  }
+  .employee-table tr {
+    display: block;
+    background: #fff;
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  }
+  .employee-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 0;
+    padding: 0.35rem 0.5rem;
+  }
+  .employee-table td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #6c757d;
+    margin-right: 1rem;
+  }
+}
